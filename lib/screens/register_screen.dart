@@ -8,17 +8,19 @@ class RegisterScreen extends StatefulWidget {
 }
 
 class _RegisterScreenState extends State<RegisterScreen> {
-  final _name = TextEditingController();
+  final _fullName = TextEditingController();
+  final _username = TextEditingController();
   final _email = TextEditingController();
   final _pass = TextEditingController();
   bool _loading = false;
 
   Future<void> _onRegister() async {
-    final name = _name.text.trim();
+    final fullname = _fullName.text.trim();
+    final username = _username.text.trim();
     final email = _email.text.trim();
     final pass = _pass.text.trim();
 
-    if (name.isEmpty || email.isEmpty || pass.isEmpty) {
+    if (fullname.isEmpty || username.isEmpty || email.isEmpty || pass.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Fill all fields')),
       );
@@ -26,7 +28,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     }
 
     setState(() => _loading = true);
-    final ok = await AuthService.register(name, email, pass);
+    final ok = await AuthService.register(fullname, username, email, pass);
     setState(() => _loading = false);
 
     if (ok) {
@@ -36,42 +38,38 @@ class _RegisterScreenState extends State<RegisterScreen> {
       Navigator.pop(context);
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Email already registered')),
+        const SnackBar(content: Text('Username already taken')),
       );
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
     return Scaffold(
-      backgroundColor: theme.colorScheme.surface,
       appBar: AppBar(title: const Text('Register')),
       body: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(20),
           child: Card(
             elevation: 6,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
             child: Padding(
               padding: const EdgeInsets.all(20),
               child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(
-                    'Create Account',
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
+                  TextField(
+                    controller: _fullName,
+                    decoration: const InputDecoration(
+                      labelText: 'Full Name',
+                      prefixIcon: Icon(Icons.person),
+                    ),
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 16),
 
                   TextField(
-                    controller: _name,
+                    controller: _username,
                     decoration: const InputDecoration(
-                      labelText: 'Full name',
-                      prefixIcon: Icon(Icons.person),
+                      labelText: 'Username',
+                      prefixIcon: Icon(Icons.account_circle),
                     ),
                   ),
                   const SizedBox(height: 16),
@@ -97,20 +95,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
                   ElevatedButton(
                     onPressed: _loading ? null : _onRegister,
-                    style: ElevatedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                    ),
                     child: _loading
-                        ? const SizedBox(
-                            height: 20,
-                            width: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : const Text(
-                            'Register',
-                            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                          ),
+                        ? const CircularProgressIndicator()
+                        : const Text("Register"),
                   ),
                 ],
               ),

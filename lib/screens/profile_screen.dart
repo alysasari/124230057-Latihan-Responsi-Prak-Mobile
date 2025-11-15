@@ -13,23 +13,27 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
-  String name = '';
-  String email = '';
+  String fullname = "";
+  String username = "";
+  final String nim = "124230057";
+
   String? photoPath;
 
   @override
   void initState() {
     super.initState();
-    _load();
+    _loadUser();
     _loadProfilePhoto();
   }
 
-  Future<void> _load() async {
+  Future<void> _loadUser() async {
     final user = await AuthService.currentUser();
-    setState(() {
-      name = user?['username'] ?? '-';
-      email = user?['email'] ?? '-';
-    });
+    if (user != null) {
+      setState(() {
+        fullname = user['fullname'] ?? "-";
+        username = user['username'] ?? "-";
+      });
+    }
   }
 
   Future<void> _loadProfilePhoto() async {
@@ -55,48 +59,53 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Future<void> _logout() async {
     await AuthService.logout();
-    if (mounted) {
-      Navigator.pushAndRemoveUntil(
-        context,
-        MaterialPageRoute(builder: (_) => const LoginScreen()),
-        (r) => false,
-      );
-    }
+    if (!mounted) return;
+
+    Navigator.pushAndRemoveUntil(
+      context,
+      MaterialPageRoute(builder: (_) => const LoginScreen()),
+      (route) => false,
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final avatar = photoPath != null && File(photoPath!).existsSync()
-        ? CircleAvatar(
-            radius: 45,
-            backgroundImage: FileImage(File(photoPath!)),
-          )
-        : CircleAvatar(
-            radius: 45,
-            backgroundColor: theme.colorScheme.primary.withOpacity(0.15),
-            child: Text(
-              name.isNotEmpty ? name[0].toUpperCase() : 'U',
-              style: const TextStyle(fontSize: 32, fontWeight: FontWeight.bold),
-            ),
-          );
+
+    final avatar = CircleAvatar(
+      radius: 50,
+      backgroundImage: photoPath != null && File(photoPath!).existsSync()
+          ? FileImage(File(photoPath!))
+          : const AssetImage("assets/profile.jpg"),
+    );
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Profile')),
+      appBar: AppBar(
+        title: const Text(
+          "Profile",
+          style: TextStyle(fontSize: 18),
+        ),
+        centerTitle: true,
+      ),
+
       body: Center(
         child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: SizedBox(
-            width: 420, // **LEBIH LEBAR DARI DEFAULT**
+          padding: const EdgeInsets.all(16),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              maxWidth: 450,
+            ),
             child: Card(
-              elevation: 6,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+              elevation: 5,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(18),
+              ),
               child: Padding(
-                padding: const EdgeInsets.all(24),
+                padding: const EdgeInsets.all(20), // padding lebih kecil
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
+                    // FOTO
                     Stack(
                       alignment: Alignment.bottomRight,
                       children: [
@@ -115,31 +124,41 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       ],
                     ),
 
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 14),
 
+                    // NAMA
                     Text(
-                      name,
-                      style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+                      fullname,
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
 
                     const SizedBox(height: 6),
 
-                    Text(email, style: theme.textTheme.bodyMedium),
+                    Text("Username: $username"),
+                    Text("NIM: $nim"),
 
-                    const SizedBox(height: 24),
+                    const SizedBox(height: 20),
 
-                    ElevatedButton.icon(
-                      onPressed: _logout,
-                      style: ElevatedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 20),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    // BUTTON LOGOUT
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton.icon(
+                        onPressed: _logout,
+                        icon: const Icon(Icons.logout),
+                        label: const Text(
+                          "Logout",
+                          style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                        ),
+                        style: ElevatedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                        ),
                       ),
-                      icon: const Icon(Icons.logout),
-                      label: const Text(
-                        'Logout',
-                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                      ),
-                    ),
+                    )
                   ],
                 ),
               ),
